@@ -1,21 +1,34 @@
+import cors from 'cors'
 import express from 'express'
+import helmet from 'helmet'
+import { env } from './config/env.js'
 import { docsRouter } from './docs/docs.routes.js'
-import { errorHandler } from './middlewares/error-handler.js'
+import { errorHandler, notFoundHandler } from './middlewares/error-handler.js'
 import { logger } from './middlewares/logger.js'
+import { moodEntriesRouter } from './modules/mood-entries/mood-entries.routes.js'
 import { quotesRouter } from './modules/quotes/quotes.routes.js'
 
-// L'application est créée dans une fonction : les tests du jour 5 l'utilisent sans ouvrir de port.
+// L'application est créée dans une fonction : les tests l'utilisent sans ouvrir de port.
 export function createApp() {
   const app = express()
-  app.use(express.json())
   app.use(logger)
+
+  // Documentation montée AVANT Helmet : sa politique de sécurité (CSP) bloquerait
+  // le script de Scalar chargé depuis un CDN.
+  app.use('/api', docsRouter)
+
+  app.use(helmet())
+  // CORS ne concerne que les navigateurs : l'app Flutter n'envoie pas d'en-tête Origin
+  app.use(cors({ origin: env.CORS_ORIGINS }))
+  app.use(express.json({ limit: '100kb' }))
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' })
   })
-  app.use('/api', docsRouter) // /api/docs et /api/openapi.json
+  app.use('/api/mood-entries', moodEntriesRouter)
   app.use('/api/quotes', quotesRouter)
 
+  app.use(notFoundHandler)
   app.use(errorHandler)
   return app
 }

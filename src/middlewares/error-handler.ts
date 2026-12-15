@@ -1,13 +1,23 @@
 import type { NextFunction, Request, Response } from 'express'
+import { env } from '../config/env.js'
+import { AppError } from '../lib/errors.js'
 
-// Version simple : complétée au jour 3 avec AppError et Zod.
-// Un middleware à 4 paramètres est un gestionnaire d'erreurs, déclaré en dernier.
+// Un seul endroit pour toutes les erreurs. Express 5 y envoie aussi les erreurs des fonctions async.
 export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction): void {
-  // JSON invalide dans le body : express.json() lève une erreur avec status 400
-  if (typeof err === 'object' && err !== null && 'status' in err && err.status === 400) {
-    res.status(400).json({ error: { code: 'BAD_REQUEST', message: 'JSON invalide' } })
+  if (err instanceof AppError) {
+    res.status(err.status).json({ error: { code: err.code, message: err.message, details: err.details } })
+    return
+  }
+  // JSON invalide ou body trop gros : express.json() lève une erreur avec un statut 4xx
+  if (typeof err === 'object' && err !== null && 'status' in err && typeof err.status === 'number' && err.status < 500) {
+    res.status(err.status).json({ error: { code: 'BAD_REQUEST', message: 'Requête invalide' } })
     return
   }
   console.error(err)
-  res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'Erreur interne' } })
+  // Jamais de stack trace au client : elle renseigne un attaquant sur le code
+  res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: env.NODE_ENV === 'production' ? 'Erreur interne' : String(err) } })
+}
+
+export function notFoundHandler(req: Request, res: Response): void {
+  res.status(404).json({ error: { code: 'NOT_FOUND', message: `Route ${req.method} ${req.path} introuvable` } })
 }
