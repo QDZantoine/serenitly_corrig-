@@ -4,7 +4,8 @@ API de sauvegarde et de synchronisation de Serenitly (app Flutter d'Elysabeth Pa
 
 Stack : Node.js 22, Express 5, TypeScript strict, Prisma 7 (adaptateur MariaDB), MariaDB 11.4 via Docker Compose.
 
-- Un tag Git par palier : `s1`, `s2`, `s3`
+- Un tag Git par palier : `s1` à `s6`
+- Compte de démo (après `pnpm db:seed`) : `elysabeth@serenitly.fr` / `Serenitly!2026`
 - Guide formateur : [docs/formateur/guide.md](docs/formateur/guide.md)
 - Énoncés : [docs/tp](docs/tp/README.md)
 
