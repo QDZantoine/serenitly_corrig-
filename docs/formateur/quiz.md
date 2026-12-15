@@ -108,111 +108,111 @@
    - C. Pour transmettre la suppression aux autres appareils
    - **Réponse C** : Une ligne effacée ne peut plus être synchronisée.
 
-## Jour 3 : Jour 3 (version QuickPlat, à mettre à jour)
+## Jour 3 : Validation, documentation, couches et sécurité
 
-1. Quelle commande applique les migrations sur le VPS ?
-   - A. prisma migrate deploy
-   - B. prisma migrate dev
-   - C. prisma db push
-   - **Réponse A** : migrate dev sert en local, deploy applique seulement ce qui manque.
-2. Une migration est déjà appliquée et contient une erreur. Que faire ?
-   - A. Créer une nouvelle migration
-   - B. La modifier
-   - C. Supprimer la base
-   - **Réponse A** : On ne modifie jamais une migration déjà appliquée.
-3. Que fait docker compose down -v ?
-   - A. Arrête la base en gardant les données
-   - B. Met à jour l'image
-   - C. Arrête la base et supprime les données
-   - **Réponse C** : -v supprime le volume, donc les données et les rôles.
-4. Pourquoi utiliser select sur le modèle User ?
+1. Un même schéma Zod sert à…
+   - A. Valider le body et générer la doc OpenAPI
+   - B. Valider seulement
+   - C. Créer la table MariaDB
+   - **Réponse A** : Une seule source de vérité : la doc ne ment pas sur ce qui est validé.
+2. Où une machine lit-elle la description de l'API ?
+   - A. /api/openapi.json
+   - B. /api/docs
+   - C. /api/health
+   - **Réponse A** : /api/docs est la page Scalar pour les humains.
+3. Pourquoi monter /api/docs avant helmet() ?
    - A. Pour aller plus vite
-   - B. Pour ne jamais renvoyer passwordHash
-   - C. Parce que findUnique l'exige
-   - **Réponse B** : Exposer trop de données est une faille OWASP.
-5. Une cliente change l'id dans l'URL et lit la commande d'une autre. Quelle faille ?
-   - A. BOLA
-   - B. Injection SQL
-   - C. CORS
-   - **Réponse A** : OWASP API1 : il manque le contrôle de propriété.
-6. Quelle écriture est vulnérable à l'injection SQL ?
-   - A. prisma.$queryRawUnsafe(`... '${name}'`)
-   - B. prisma.dish.findMany({ where: { name } })
-   - C. prisma.$queryRaw`... ${name}`
-   - **Réponse A** : La valeur est collée dans le texte SQL.
-7. Pourquoi Postman n'est-il pas bloqué par CORS ?
-   - A. Postman a une clé spéciale
-   - B. CORS est appliqué par le navigateur
+   - B. Express l'exige
+   - C. La CSP de Helmet bloquerait le script de Scalar
+   - **Réponse C** : L'ordre des middlewares compte.
+4. Où vit la règle « un check-in par jour » ?
+   - A. Dans la route
+   - B. Dans le service, et l'unicité en base
+   - C. Dans l'app Flutter seulement
+   - **Réponse B** : Le service lève un 409, la base garantit l'unicité.
+5. Qui transforme un notFound() en réponse 404 ?
+   - A. Le gestionnaire d'erreurs déclaré en dernier
+   - B. Le contrôleur
+   - C. Prisma
+   - **Réponse A** : Express 5 lui transmet aussi les erreurs async.
+6. GET /api/mood-entries?limit=500 : que répond l'API ?
+   - A. 400, limit est plafonné à 100
+   - B. Les 500 lignes
+   - C. Toute la table
+   - **Réponse A** : On ne renvoie jamais une table entière.
+7. Pourquoi CORS ne concerne-t-il pas l'app Flutter ?
+   - A. Flutter a une clé spéciale
+   - B. CORS est appliqué par les navigateurs
    - C. CORS ne concerne que POST
-   - **Réponse B** : CORS protège l'utilisateur du navigateur, pas l'API.
-8. JWT_SECRET manque dans .env. Que fait QuickPlat ?
-   - A. Il utilise un secret par défaut
-   - B. Il démarre sans authentification
-   - C. Il refuse de démarrer
+   - **Réponse B** : CORS protège l'utilisateur d'un navigateur.
+8. JWT_SECRET manque dans .env. Que fait l'API ?
+   - A. Elle utilise un secret par défaut
+   - B. Elle démarre sans authentification
+   - C. Elle refuse de démarrer
    - **Réponse C** : Le .env est validé par Zod au démarrage.
-9. Avec quel compte l'API se connecte-t-elle à PostgreSQL ?
-   - A. qp_owner
-   - B. postgres
-   - C. qp_api
-   - **Réponse C** : Le moindre privilège : qp_api ne peut ni créer ni supprimer de table.
-10. Qui calcule le total d'une commande ?
-   - A. Le front
-   - B. La fonction place_order avec les prix de la base
-   - C. Le contrôleur avec le prix envoyé
-   - **Réponse B** : Un prix venu du client n'est jamais fiable.
+9. Pourquoi ne jamais renvoyer la stack trace au client ?
+   - A. Elle est trop longue
+   - B. Elle casse le JSON
+   - C. Elle renseigne un attaquant
+   - **Réponse C** : Le client reçoit un code et un message générique.
+10. L'humeur et le sommeil sont, pour le RGPD…
+   - A. Des données ordinaires
+   - B. Des données de santé, qui demandent un consentement explicite
+   - C. Des données publiques
+   - **Réponse B** : Article 9 : consentement daté dans healthConsentAt.
 
-## Jour 4 : Jour 4 (version QuickPlat, à mettre à jour)
+## Jour 4 : Authentification, propriété et RGPD
 
-1. Différence entre 401 et 403 ?
-   - A. Aucune
-   - B. 401 : serveur en panne. 403 : page introuvable
-   - C. 401 : on ne sait pas qui vous êtes. 403 : on sait, mais c'est non
-   - **Réponse C** : Authentification d'un côté, autorisation de l'autre.
-2. Comment stocke-t-on un mot de passe ?
+1. Comment stocke-t-on un mot de passe ?
    - A. En clair
-   - B. Haché avec bcrypt (sel et coût)
-   - C. Chiffré avec JWT_SECRET
-   - **Réponse B** : Une fuite de la base ne donne pas les mots de passe.
-3. Le payload d'un JWT est-il chiffré ?
+   - B. Chiffré avec JWT_SECRET
+   - C. Haché avec bcrypt (sel et coût)
+   - **Réponse C** : Une fuite de la base ne donne pas les mots de passe.
+2. Le payload d'un JWT est-il chiffré ?
    - A. Oui
    - B. Non, seulement encodé
    - C. Seulement en HS256
-   - **Réponse B** : N'importe qui peut le lire sur jwt.io : rien de secret dedans.
-4. On change le rôle dans un jeton sur jwt.io et on le renvoie. Résultat ?
-   - A. 401, la signature ne correspond plus
-   - B. 200, on est admin
-   - C. 403
-   - **Réponse A** : Modifier le payload casse la signature.
-5. Pourquoi un jeton d'accès de 15 minutes seulement ?
-   - A. Pour économiser la base
-   - B. C'est la norme HTTP
-   - C. Un JWT ne se révoque pas : on limite la durée d'un vol
-   - **Réponse C** : Le refresh token prend le relais.
-6. Que stocke-t-on en base pour un refresh token ?
-   - A. Le jeton tel quel
-   - B. Rien
-   - C. Son hash
-   - **Réponse C** : Comme un mot de passe : une fuite ne donne pas de jeton utilisable.
-7. Un refresh token déjà utilisé revient. Que fait QuickPlat ?
-   - A. Il révoque toutes les sessions de l'utilisateur
-   - B. Il donne une nouvelle paire
-   - C. Il l'ignore
-   - **Réponse A** : La rotation détecte le vol.
-8. Un restaurateur appelle PATCH sur le plat d'un autre restaurateur. Quel code ?
-   - A. 403
-   - B. 401
+   - **Réponse B** : N'importe qui peut le lire sur jwt.io : rien de secret ni de santé dedans.
+3. On change le sub d'un jeton sur jwt.io et on le renvoie. Résultat ?
+   - A. 200 avec les données de l'autre
+   - B. 401, la signature ne correspond plus
+   - C. 404
+   - **Réponse B** : Modifier le payload casse la signature.
+4. Pourquoi un access token de 15 minutes seulement ?
+   - A. Un JWT ne se révoque pas : on limite la durée d'un vol
+   - B. Pour économiser la base
+   - C. C'est la norme HTTP
+   - **Réponse A** : Le refresh token prend le relais.
+5. Où l'app Flutter range-t-elle le refresh token ?
+   - A. Dans un fichier texte
+   - B. Dans l'URL
+   - C. Dans le stockage sécurisé (Keychain, Keystore)
+   - **Réponse C** : flutter_secure_storage utilise le Keychain sur iOS.
+6. Un refresh token déjà utilisé revient. Que fait l'API ?
+   - A. Elle donne une nouvelle paire
+   - B. Elle l'ignore
+   - C. Elle révoque toutes les sessions de l'utilisateur
+   - **Réponse C** : La rotation détecte le vol.
+7. Tom demande la citation de Léa. Quel code ?
+   - A. 404
+   - B. 403
    - C. 200
-   - **Réponse A** : Bon rôle, mauvais propriétaire.
-9. Qui choisit le nom du fichier uploadé ?
-   - A. Le client
-   - B. Le serveur
-   - C. Multer garde le nom d'origine
-   - **Réponse B** : Un nom comme ../../server.ts pourrait écraser du code.
-10. Pourquoi updateMany avec l'ancien statut dans le where ?
-   - A. Pour ne pas écraser une modification faite en même temps
+   - **Réponse A** : 404 : on ne révèle même pas qu'elle existe.
+8. D'où vient le userId utilisé par les services ?
+   - A. Du jeton, via requireAuth
+   - B. Du body
+   - C. De l'URL
+   - **Réponse A** : Un userId envoyé par le client n'est jamais fiable.
+9. Deux PUT /habits/:id/completions/2026-12-17 de suite répondent…
+   - A. 201 puis 409
+   - B. 201 puis 200, même suivi
+   - C. 201 puis 201, deux suivis
+   - **Réponse B** : PUT est idempotent : rejouer la requête ne crée pas de doublon.
+10. DELETE /api/me : pourquoi supprimer les tâches avant l'utilisateur ?
+   - A. La clé étrangère tasks → projects est en RESTRICT sur MariaDB
    - B. Pour aller plus vite
-   - C. Parce qu'update n'existe pas
-   - **Réponse A** : Le second clic ne trouve plus la ligne : 409.
+   - C. Les tâches n'ont pas de userId
+   - **Réponse A** : Le reste part en cascade, le tout dans une transaction.
 
 ## Jour 5 : Jour 5 (version QuickPlat, à mettre à jour)
 
