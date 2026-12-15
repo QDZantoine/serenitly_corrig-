@@ -1,6 +1,6 @@
 # Guide formateur : API Serenitly
 
-Ce dépôt est le corrigé. Chaque palier a son tag Git : `git checkout s1`, `git checkout s2`. Revenir à la dernière version : `git checkout main`.
+Ce dépôt est le corrigé. Chaque palier a son tag Git : `git checkout s1`, `s2`, `s3`. Revenir à la dernière version : `git checkout main`.
 
 ## À faire une fois avant le TP S2 (environ 15 min)
 
@@ -19,6 +19,7 @@ Ces étapes n'ont pas pu être exécutées pendant la préparation (moteurs Pris
 | --- | --- | --- |
 | TP S1 | [corrections/s1.md](corrections/s1.md) | `s1` |
 | TP S2 | [corrections/s2.md](corrections/s2.md) | `s2` |
+| TP S3 | [corrections/s3.md](corrections/s3.md) | `s3` |
 
 Dans le deck, une slide « Correction » suit chaque consigne de TP.
 

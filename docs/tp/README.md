@@ -6,8 +6,9 @@ Projet fil rouge : l'API de synchronisation de **Serenitly**, l'application mobi
 | --- | --- | --- | --- |
 | J2 matin | TP S1 : citations en mémoire | [s1-citations-en-memoire.md](s1-citations-en-memoire.md) | 90 min |
 | J2 après-midi | TP S2 : MariaDB et Prisma | [s2-mariadb-prisma.md](s2-mariadb-prisma.md) | 2 h 15 |
+| J3 matin | TP S3 : Zod et documentation Scalar | [s3-documentation-scalar.md](s3-documentation-scalar.md) | 75 min |
 
-Les énoncés des jours 3 à 5 arrivent au fil de la semaine.
+Les énoncés suivants arrivent au fil de la semaine.
 
 ## Règles communes
 
