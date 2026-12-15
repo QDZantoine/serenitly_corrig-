@@ -19,5 +19,12 @@ export const mePaths = {
       requestBody: body('UpdateProfile'),
       responses: { 200: ok('Profil modifié', ref('Profile')), 400: error('Données invalides'), 401: unauthorized },
     },
+    delete: {
+      tags: ['Mon compte'],
+      summary: 'Supprimer mon compte et toutes mes données (droit à l’oubli)',
+      description: 'Suppression définitive : check-in, journal, habitudes, projets, tâches, citations et sessions.',
+      security: secured,
+      responses: { 204: ok('Compte supprimé'), 401: unauthorized },
+    },
   },
 }

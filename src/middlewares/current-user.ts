@@ -1,8 +1,8 @@
 import type { Request } from 'express'
-import { DEMO_USER_ID } from '../lib/demo-user.js'
+import { unauthorized } from '../lib/errors.js'
 
-// Palier S5 : si requireAuth est passé, on prend l'utilisateur du jeton.
-// Sinon (routes pas encore protégées), l'utilisatrice de démonstration. Supprimé au palier S6.
+// L'utilisateur placé dans req par requireAuth. Toutes les données sont filtrées avec cet id.
 export function currentUserId(req: Request): string {
-  return req.user?.id ?? DEMO_USER_ID
+  if (!req.user) throw unauthorized()
+  return req.user.id
 }

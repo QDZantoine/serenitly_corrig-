@@ -11,3 +11,8 @@ export async function getProfile(req: Request, res: Response) {
 export async function updateProfile(req: Request, res: Response) {
   res.json(await service.updateProfile(currentUserId(req), parse(updateProfileSchema, req.body)))
 }
+
+export async function deleteAccount(req: Request, res: Response) {
+  await service.deleteAccount(currentUserId(req))
+  res.status(204).end()
+}

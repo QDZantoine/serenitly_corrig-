@@ -1,4 +1,5 @@
 import { authPaths, authSchemas } from '../modules/auth/auth.docs.js'
+import { habitsPaths, habitsSchemas } from '../modules/habits/habits.docs.js'
 import { mePaths, meSchemas } from '../modules/me/me.docs.js'
 import { moodEntriesPaths, moodEntriesSchemas } from '../modules/mood-entries/mood-entries.docs.js'
 import { quotesPaths, quotesSchemas } from '../modules/quotes/quotes.docs.js'
@@ -10,15 +11,18 @@ export const openApiDocument = {
   openapi: '3.1.0',
   info: {
     title: 'Serenitly API',
-    version: '0.5.0',
+    version: '0.6.0',
     description: 'API de sauvegarde et de synchronisation de Serenitly, application mobile de bien-être. Projet fil rouge B3 Développement API.',
   },
   servers: [{ url: '/', description: 'Serveur courant' }],
+  // Par défaut, toutes les routes demandent un jeton. Santé et authentification le désactivent (security: []).
+  security: [{ bearerAuth: [] }],
   tags: [
     { name: 'Santé', description: 'État du serveur' },
     { name: 'Authentification', description: 'Inscription, connexion, jetons' },
     { name: 'Mon compte', description: 'Profil de l’utilisateur connecté' },
     { name: 'Check-in', description: 'Humeur, motivation et sommeil du jour (MoodEntry)' },
+    { name: 'Habitudes', description: 'Habitudes et leur suivi jour par jour' },
     { name: 'Citations', description: 'Citations mises en favori (FavoriteQuote)' },
   ],
   components: {
@@ -29,6 +33,7 @@ export const openApiDocument = {
       ...authSchemas,
       ...meSchemas,
       ...moodEntriesSchemas,
+      ...habitsSchemas,
       ...quotesSchemas,
       Error: {
         type: 'object',
@@ -45,11 +50,12 @@ export const openApiDocument = {
   },
   paths: {
     '/api/health': {
-      get: { tags: ['Santé'], summary: 'Vérifier que l’API répond', responses: { 200: ok('Le serveur fonctionne', { type: 'object', properties: { status: { type: 'string', example: 'ok' } } }) } },
+      get: { tags: ['Santé'], summary: 'Vérifier que l’API répond', security: [], responses: { 200: ok('Le serveur fonctionne', { type: 'object', properties: { status: { type: 'string', example: 'ok' } } }) } },
     },
     ...authPaths,
     ...mePaths,
     ...moodEntriesPaths,
+    ...habitsPaths,
     ...quotesPaths,
   },
 }

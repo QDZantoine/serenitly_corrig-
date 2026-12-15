@@ -15,3 +15,14 @@ export async function updateProfile(userId: string, input: UpdateProfileInput) {
   await getProfile(userId)
   return prisma.user.update({ where: { id: userId }, data: { nickname: input.nickname, updatedAt: new Date() }, select: profileFields })
 }
+
+// Droit à l'oubli (RGPD) : tout est effacé, vraiment (pas de suppression logique ici).
+// Les tâches d'abord : la clé étrangère tasks -> projects est en RESTRICT (contrainte MariaDB).
+// Le reste part en cascade avec l'utilisateur, refresh tokens compris.
+export async function deleteAccount(userId: string) {
+  await getProfile(userId)
+  await prisma.$transaction(async (tx) => {
+    await tx.task.deleteMany({ where: { userId } })
+    await tx.user.delete({ where: { id: userId } })
+  })
+}
