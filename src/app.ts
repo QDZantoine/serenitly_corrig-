@@ -1,4 +1,5 @@
 import express from 'express'
+import { docsRouter } from './docs/docs.routes.js'
 import { errorHandler } from './middlewares/error-handler.js'
 import { logger } from './middlewares/logger.js'
 import { quotesRouter } from './modules/quotes/quotes.routes.js'
@@ -12,6 +13,7 @@ export function createApp() {
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' })
   })
+  app.use('/api', docsRouter) // /api/docs et /api/openapi.json
   app.use('/api/quotes', quotesRouter)
 
   app.use(errorHandler)

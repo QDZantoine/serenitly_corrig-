@@ -1,7 +1,8 @@
 import { type Request, type Response, Router } from 'express'
 import { DEMO_USER_ID } from '../../lib/demo-user.js'
-import { isUniqueViolation, sendError } from '../../lib/http.js'
+import { isUniqueViolation, sendError, validate } from '../../lib/http.js'
 import { prisma } from '../../lib/prisma.js'
+import { createQuoteSchema, updateQuoteSchema } from './quotes.schemas.js'
 
 export const quotesRouter = Router()
 
@@ -25,17 +26,12 @@ quotesRouter.get('/', async (_req: Request, res: Response) => {
 
 // POST /api/quotes : l'id peut être fourni par l'app (UUID généré hors ligne)
 quotesRouter.post('/', async (req: Request, res: Response) => {
-  const body: unknown = req.body
-  if (typeof body !== 'object' || body === null || !('quoteText' in body) || typeof body.quoteText !== 'string') {
-    sendError(res, 400, 'BAD_REQUEST', 'quoteText est obligatoire')
-    return
-  }
-  const id = 'id' in body && typeof body.id === 'string' ? body.id : crypto.randomUUID()
-  const author = 'author' in body && typeof body.author === 'string' ? body.author : null
+  const input = validate(createQuoteSchema, req.body, res)
+  if (!input) return
 
   try {
     const quote = await prisma.favoriteQuote.create({
-      data: { id, userId: DEMO_USER_ID, quoteText: body.quoteText, author },
+      data: { id: input.id ?? crypto.randomUUID(), userId: DEMO_USER_ID, quoteText: input.quoteText, author: input.author ?? null },
       select: publicFields,
     })
     res.status(201).location(`/api/quotes/${quote.id}`).json(quote)
@@ -65,14 +61,8 @@ quotesRouter.patch('/:id', async (req: Request<{ id: string }>, res: Response) =
     sendError(res, 404, 'NOT_FOUND', 'Citation introuvable')
     return
   }
-  const body: unknown = req.body
-  if (typeof body !== 'object' || body === null) {
-    sendError(res, 400, 'BAD_REQUEST', 'Body JSON attendu')
-    return
-  }
-  const data: { quoteText?: string; author?: string | null } = {}
-  if ('quoteText' in body && typeof body.quoteText === 'string') data.quoteText = body.quoteText
-  if ('author' in body && (typeof body.author === 'string' || body.author === null)) data.author = body.author
+  const data = validate(updateQuoteSchema, req.body, res)
+  if (!data) return
 
   const quote = await prisma.favoriteQuote.update({ where: { id }, data: { ...data, updatedAt: new Date() }, select: publicFields })
   res.json(quote)
