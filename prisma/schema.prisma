@@ -45,6 +45,7 @@ model User {
   habits         Habit[]
   projects       Project[]
   tasks          Task[]
+  refreshTokens  RefreshToken[]
 
   @@map("users")
 }
@@ -192,4 +193,21 @@ model Task {
   @@index([userId])
   @@index([projectId])
   @@map("tasks")
+}
+
+// Table technique de l'authentification, hors MCD (notée par Elysabeth).
+// On ne stocke jamais le refresh token lui-même, seulement son empreinte SHA-256.
+model RefreshToken {
+  id         String    @id @db.Char(36)
+  userId     String    @map("user_id") @db.Char(36)
+  tokenHash  String    @unique @map("token_hash") @db.Char(64)
+  deviceName String?   @map("device_name") @db.VarChar(100)
+  expiresAt  DateTime  @map("expires_at") @db.DateTime(3)
+  revokedAt  DateTime? @map("revoked_at") @db.DateTime(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.DateTime(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
 }

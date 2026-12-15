@@ -1,10 +1,12 @@
 // Données de démonstration : pnpm db:seed
 // Relançable à volonté : l'utilisatrice de démo est supprimée puis recréée.
 import 'dotenv/config'
+import bcrypt from 'bcryptjs'
 import { PrismaMariaDb } from '@prisma/adapter-mariadb'
 import { PrismaClient } from '../src/generated/prisma/client.js'
 
 const DEMO_USER_ID = '00000000-0000-4000-8000-000000000001'
+const DEMO_PASSWORD = 'Serenitly!2026'
 
 const url = process.env.DATABASE_URL_OWNER
 if (!url) throw new Error('DATABASE_URL_OWNER manquante dans .env')
@@ -27,8 +29,7 @@ async function main(): Promise<void> {
     data: {
       id: DEMO_USER_ID,
       email: 'elysabeth@serenitly.fr',
-      // Jour 4 : remplacé par un vrai hash bcrypt
-      passwordHash: 'a-definir-au-jour-4',
+      passwordHash: bcrypt.hashSync(DEMO_PASSWORD, 12),
       nickname: 'Elysabeth',
       roles: ['ROLE_USER'],
       healthConsentAt: new Date(),
@@ -91,7 +92,7 @@ async function main(): Promise<void> {
     ],
   })
 
-  console.log('Seed terminé : elysabeth@serenitly.fr')
+  console.log(`Seed terminé : elysabeth@serenitly.fr / ${DEMO_PASSWORD}`)
 }
 
 main()
