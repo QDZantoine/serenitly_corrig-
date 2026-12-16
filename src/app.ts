@@ -6,6 +6,7 @@ import { docsRouter } from './docs/docs.routes.js'
 import { errorHandler, notFoundHandler } from './middlewares/error-handler.js'
 import { logger } from './middlewares/logger.js'
 import { authRouter } from './modules/auth/auth.routes.js'
+import { catalogQuotesRouter } from './modules/catalog-quotes/catalog-quotes.routes.js'
 import { habitsRouter } from './modules/habits/habits.routes.js'
 import { meRouter } from './modules/me/me.routes.js'
 import { moodEntriesRouter } from './modules/mood-entries/mood-entries.routes.js'
@@ -33,6 +34,7 @@ export function createApp() {
   app.use('/api/mood-entries', moodEntriesRouter)
   app.use('/api/habits', habitsRouter)
   app.use('/api/quotes', quotesRouter)
+  app.use('/api/catalog/quotes', catalogQuotesRouter)
 
   app.use(notFoundHandler)
   app.use(errorHandler)

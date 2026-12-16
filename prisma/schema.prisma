@@ -211,3 +211,16 @@ model RefreshToken {
   @@index([userId])
   @@map("refresh_tokens")
 }
+
+// Catalogue commun de citations, hors MCD V1 : géré par les administrateurs, lu par tous.
+// Pas de userId ni de suppression logique : ce n'est pas une donnée personnelle
+// synchronisée, l'app recharge simplement la liste.
+model Quote {
+  id        String   @id @db.Char(36)
+  quoteText String   @unique @map("quote_text") @db.VarChar(500)
+  author    String?  @db.VarChar(100)
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+
+  @@map("quotes")
+}

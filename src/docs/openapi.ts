@@ -1,4 +1,5 @@
 import { authPaths, authSchemas } from '../modules/auth/auth.docs.js'
+import { catalogQuotesPaths, catalogQuotesSchemas } from '../modules/catalog-quotes/catalog-quotes.docs.js'
 import { habitsPaths, habitsSchemas } from '../modules/habits/habits.docs.js'
 import { mePaths, meSchemas } from '../modules/me/me.docs.js'
 import { moodEntriesPaths, moodEntriesSchemas } from '../modules/mood-entries/mood-entries.docs.js'
@@ -24,6 +25,7 @@ export const openApiDocument = {
     { name: 'Check-in', description: 'Humeur, motivation et sommeil du jour (MoodEntry)' },
     { name: 'Habitudes', description: 'Habitudes et leur suivi jour par jour' },
     { name: 'Citations', description: 'Citations mises en favori (FavoriteQuote)' },
+    { name: 'Catalogue de citations', description: 'Catalogue commun (Quote) : lecture pour tous, écriture réservée à ROLE_ADMIN' },
   ],
   components: {
     securitySchemes: {
@@ -35,6 +37,7 @@ export const openApiDocument = {
       ...moodEntriesSchemas,
       ...habitsSchemas,
       ...quotesSchemas,
+      ...catalogQuotesSchemas,
       Error: {
         type: 'object',
         properties: {
@@ -57,5 +60,6 @@ export const openApiDocument = {
     ...moodEntriesPaths,
     ...habitsPaths,
     ...quotesPaths,
+    ...catalogQuotesPaths,
   },
 }

@@ -18,7 +18,8 @@
     "db:seed": "prisma db seed",
     "db:reset": "prisma migrate reset --force",
     "prisma:generate": "prisma generate",
-    "test": "vitest run"
+    "test": "vitest run",
+    "user:admin": "tsx prisma/make-admin.ts"
   },
   "dependencies": {
     "@prisma/adapter-mariadb": "7.10.1",
